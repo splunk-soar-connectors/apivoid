@@ -52,7 +52,12 @@ class ApivoidConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     @staticmethod
     def _process_html_response(response, action_result):
@@ -97,7 +102,12 @@ class ApivoidConnector(BaseConnector):
         try:
             resp_json = response.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= response.status_code < 399:
@@ -144,7 +154,9 @@ class ApivoidConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, json=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, json=None, data=None, method="get"
+    ):
         """This function is used to make the REST call.
 
         :param endpoint: REST endpoint that needs to be called
@@ -165,7 +177,9 @@ class ApivoidConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to make REST call
         url = APIVOID_ACTUAL_URL.format(base_url=self._server_url, endpoint=endpoint)
@@ -173,7 +187,12 @@ class ApivoidConnector(BaseConnector):
         try:
             response = request_func(url, json=json, data=data, headers=headers, params=params)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server: {type(e).__name__}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server: {type(e).__name__}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(response, action_result)
 
@@ -191,7 +210,9 @@ class ApivoidConnector(BaseConnector):
         params[APIVOID_CONST_STATS] = ""
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint=APIVOID_TEST_CONNECTIVITY_ENDPOINT, action_result=action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            endpoint=APIVOID_TEST_CONNECTIVITY_ENDPOINT, action_result=action_result, params=params
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(APIVOID_TEST_CONNECTIVITY_FAIL_MSG)
@@ -220,7 +241,9 @@ class ApivoidConnector(BaseConnector):
         params = dict()
         params[APIVOID_CONST_HOST] = domain
 
-        ret_val, response = self._make_rest_call(endpoint=APIVOID_SSL_INFO_ENDPOINT, action_result=action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            endpoint=APIVOID_SSL_INFO_ENDPOINT, action_result=action_result, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -235,7 +258,9 @@ class ApivoidConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["certificate_found"] = response.get("data", {}).get("certificate", {}).get("found")
 
-        return action_result.set_status(phantom.APP_SUCCESS, APIVOID_GET_CERT_INFO_SUCCESS_MSG.format(domain=domain))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, APIVOID_GET_CERT_INFO_SUCCESS_MSG.format(domain=domain)
+        )
 
     def _process_reputation_data(self, action_result, data):
         """This function is used to process reputation data.
@@ -285,7 +310,9 @@ class ApivoidConnector(BaseConnector):
         params = dict()
         params[APIVOID_CONST_HOST] = domain
 
-        ret_val, response = self._make_rest_call(endpoint=APIVOID_DOMAIN_REPUTATION_ENDPOINT, action_result=action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            endpoint=APIVOID_DOMAIN_REPUTATION_ENDPOINT, action_result=action_result, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -330,7 +357,9 @@ class ApivoidConnector(BaseConnector):
         params = dict()
         params[APIVOID_CONST_IP] = ip
 
-        ret_val, response = self._make_rest_call(endpoint=APIVOID_IP_REPUTATION_ENDPOINT, action_result=action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            endpoint=APIVOID_IP_REPUTATION_ENDPOINT, action_result=action_result, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -424,7 +453,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -457,7 +488,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=APIVOID_DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=APIVOID_DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
