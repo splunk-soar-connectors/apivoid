@@ -23,7 +23,7 @@ from bs4 import BeautifulSoup, UnicodeDammit
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from apivoid_consts import *
+import apivoid_consts as consts
 
 
 class RetVal(tuple):
@@ -182,7 +182,7 @@ class ApivoidConnector(BaseConnector):
             )
 
         # Create a URL to make REST call
-        url = APIVOID_ACTUAL_URL.format(base_url=self._server_url, endpoint=endpoint)
+        url = consts.APIVOID_ACTUAL_URL.format(base_url=self._server_url, endpoint=endpoint)
 
         try:
             response = request_func(url, json=json, data=data, headers=headers, params=params)
@@ -204,26 +204,28 @@ class ApivoidConnector(BaseConnector):
         """
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        self.save_progress(APIVOID_CONNECTIVITY_MSG)
+        self.save_progress(consts.APIVOID_CONNECTIVITY_MSG)
 
         params = dict()
-        params[APIVOID_CONST_STATS] = ""
+        params[consts.APIVOID_CONST_STATS] = ""
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            endpoint=APIVOID_TEST_CONNECTIVITY_ENDPOINT, action_result=action_result, params=params
+            endpoint=consts.APIVOID_TEST_CONNECTIVITY_ENDPOINT,
+            action_result=action_result,
+            params=params,
         )
 
         if phantom.is_fail(ret_val):
-            self.save_progress(APIVOID_TEST_CONNECTIVITY_FAIL_MSG)
+            self.save_progress(consts.APIVOID_TEST_CONNECTIVITY_FAIL_MSG)
             return action_result.get_status()
 
         if response.get("error"):
             self.save_progress(response.get("error"))
-            self.save_progress(APIVOID_TEST_CONNECTIVITY_FAIL_MSG)
+            self.save_progress(consts.APIVOID_TEST_CONNECTIVITY_FAIL_MSG)
             return action_result.set_status(phantom.APP_ERROR)
 
-        self.save_progress(APIVOID_TEST_CONNECTIVITY_PASS_MSG)
+        self.save_progress(consts.APIVOID_TEST_CONNECTIVITY_PASS_MSG)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_get_cert_info(self, param):
@@ -236,13 +238,13 @@ class ApivoidConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        domain = param[APIVOID_CONST_DOMAIN]
+        domain = param[consts.APIVOID_CONST_DOMAIN]
 
         params = dict()
-        params[APIVOID_CONST_HOST] = domain
+        params[consts.APIVOID_CONST_HOST] = domain
 
         ret_val, response = self._make_rest_call(
-            endpoint=APIVOID_SSL_INFO_ENDPOINT, action_result=action_result, params=params
+            endpoint=consts.APIVOID_SSL_INFO_ENDPOINT, action_result=action_result, params=params
         )
 
         if phantom.is_fail(ret_val):
@@ -259,7 +261,7 @@ class ApivoidConnector(BaseConnector):
         summary["certificate_found"] = response.get("data", {}).get("certificate", {}).get("found")
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, APIVOID_GET_CERT_INFO_SUCCESS_MSG.format(domain=domain)
+            phantom.APP_SUCCESS, consts.APIVOID_GET_CERT_INFO_SUCCESS_MSG.format(domain=domain)
         )
 
     def _process_reputation_data(self, action_result, data):
@@ -305,13 +307,15 @@ class ApivoidConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        domain = param[APIVOID_CONST_DOMAIN]
+        domain = param[consts.APIVOID_CONST_DOMAIN]
 
         params = dict()
-        params[APIVOID_CONST_HOST] = domain
+        params[consts.APIVOID_CONST_HOST] = domain
 
         ret_val, response = self._make_rest_call(
-            endpoint=APIVOID_DOMAIN_REPUTATION_ENDPOINT, action_result=action_result, params=params
+            endpoint=consts.APIVOID_DOMAIN_REPUTATION_ENDPOINT,
+            action_result=action_result,
+            params=params,
         )
 
         if phantom.is_fail(ret_val):
@@ -329,7 +333,7 @@ class ApivoidConnector(BaseConnector):
         if processed_data:
             action_result.add_data(processed_data)
         else:
-            return action_result.set_status(phantom.APP_ERROR, APIVOID_NO_ENGINES_FOUND_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.APIVOID_NO_ENGINES_FOUND_MSG)
 
         summary = action_result.update_summary({})
         summary["detections"] = processed_data.get("detections")
@@ -347,18 +351,22 @@ class ApivoidConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ip = param[APIVOID_CONST_IP]
+        ip = param[consts.APIVOID_CONST_IP]
 
         try:
             ipaddress.ip_address(UnicodeDammit(ip).unicode_markup)
         except:
-            return action_result.set_status(phantom.APP_ERROR, APIVOID_INVALID_IP_MSG.format(ip=ip))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.APIVOID_INVALID_IP_MSG.format(ip=ip)
+            )
 
         params = dict()
-        params[APIVOID_CONST_IP] = ip
+        params[consts.APIVOID_CONST_IP] = ip
 
         ret_val, response = self._make_rest_call(
-            endpoint=APIVOID_IP_REPUTATION_ENDPOINT, action_result=action_result, params=params
+            endpoint=consts.APIVOID_IP_REPUTATION_ENDPOINT,
+            action_result=action_result,
+            params=params,
         )
 
         if phantom.is_fail(ret_val):
@@ -376,7 +384,7 @@ class ApivoidConnector(BaseConnector):
         if processed_data:
             action_result.add_data(processed_data)
         else:
-            return action_result.set_status(phantom.APP_ERROR, APIVOID_NO_ENGINES_FOUND_MSG)
+            return action_result.set_status(phantom.APP_ERROR, consts.APIVOID_NO_ENGINES_FOUND_MSG)
 
         summary = action_result.update_summary({})
         summary["detections"] = processed_data.get("detections")
@@ -423,8 +431,8 @@ class ApivoidConnector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._server_url = config[APIVOID_CONFIG_SERVER_URL].strip("/")
-        self._api_key = config[APIVOID_CONFIG_APIKEY]
+        self._server_url = config[consts.APIVOID_CONFIG_SERVER_URL].strip("/")
+        self._api_key = config[consts.APIVOID_CONFIG_APIKEY]
 
         return phantom.APP_SUCCESS
 
@@ -475,7 +483,9 @@ if __name__ == "__main__":
 
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=APIVOID_DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(
+                login_url, verify=verify, timeout=consts.APIVOID_DEFAULT_REQUEST_TIMEOUT
+            )
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -493,7 +503,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=APIVOID_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.APIVOID_DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
