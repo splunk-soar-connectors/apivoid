@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.8 <br>
 Product Vendor: APIVoid <br>
 Product Name: APIVoid <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app supports executing investigative and reputation actions on the URLVoid service
 
