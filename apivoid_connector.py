@@ -80,7 +80,7 @@ class ApivoidConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -355,7 +355,7 @@ class ApivoidConnector(BaseConnector):
 
         try:
             ipaddress.ip_address(UnicodeDammit(ip).unicode_markup)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.APIVOID_INVALID_IP_MSG.format(ip=ip)
             )
